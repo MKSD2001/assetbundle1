@@ -1,0 +1,12 @@
+resources:
+  jobs:
+    bronze_job:
+      name: bronze_ingestion
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: notebooks/bronze/bronze_ingest_customers.py
+          new_cluster:
+            spark_version: 13.3.x-scala2.12
+            node_type_id: Standard_DS3_v2
+            num_workers: 1
