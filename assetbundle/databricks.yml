@@ -1,0 +1,47 @@
+# This is a Databricks asset bundle definition for assetbundle.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: assetbundle
+  uuid: 4ae5aed0-da0f-4753-b885-e60085a1c118
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  catalog:
+    description: unity catalog
+  schema:
+    description: target sche,a
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-db7a82bd-cb5a.cloud.databricks.com
+    variables:
+      catalog: dev
+      schema: ${dev.bronze_developer1}
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-db7a82bd-cb5a.cloud.databricks.com
+      # We explicitly deploy to /Workspace/Users/sanjaikumar04440@gmail.com to make sure we only have a single copy.
+      root_path: /Workspace/Users/sanjaikumar04440@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: dev
+      schema: dev.bronze_ingestion
+    permissions:
+      - user_name: sanjaikumar04440@gmail.com
+        level: CAN_MANAGE
